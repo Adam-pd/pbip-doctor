@@ -71,6 +71,60 @@ class ProjectInventory:
 
 
 @dataclass(frozen=True, slots=True)
+class PageInfo:
+    """Extracted report page metadata."""
+
+    path: Path
+    name: str
+    display_name: str | None = None
+    width: float | None = None
+    height: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class VisualInfo:
+    """Extracted report visual layout metadata."""
+
+    path: Path
+    page_name: str | None
+    name: str
+    x: float | None = None
+    y: float | None = None
+    width: float | None = None
+    height: float | None = None
+    visual_type: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class BookmarkInfo:
+    """Extracted report bookmark metadata."""
+
+    path: Path
+    name: str
+    display_name: str | None = None
+    target_page: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class NavigationInfo:
+    """Extracted page navigation target metadata."""
+
+    path: Path
+    target_page: str
+    source_page: str | None = None
+    source_visual: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class TmdlObjectInfo:
+    """Extracted TMDL object metadata."""
+
+    path: Path
+    kind: str
+    name: str
+
+
+@dataclass(frozen=True, slots=True)
 class ScanSummary:
     """Aggregate finding counts."""
 
@@ -89,6 +143,13 @@ class ScanResult:
     inventory: ProjectInventory
     findings: tuple[Finding, ...]
     limitations: tuple[str, ...] = ()
+    json_errors: dict[Path, str] = field(default_factory=dict)
+    references: dict[Path, tuple[Path, ...]] = field(default_factory=dict)
+    pages: tuple[PageInfo, ...] = ()
+    visuals: tuple[VisualInfo, ...] = ()
+    bookmarks: tuple[BookmarkInfo, ...] = ()
+    navigation_targets: tuple[NavigationInfo, ...] = ()
+    tmdl_objects: tuple[TmdlObjectInfo, ...] = ()
 
     @property
     def summary(self) -> ScanSummary:
@@ -99,4 +160,3 @@ class ScanResult:
             warnings=sum(1 for finding in self.findings if finding.severity is Severity.WARNING),
             infos=sum(1 for finding in self.findings if finding.severity is Severity.INFO),
         )
-

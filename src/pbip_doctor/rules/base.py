@@ -6,7 +6,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
-from pbip_doctor.models import Finding, ProjectInventory, RuleMetadata
+from pbip_doctor.models import (
+    BookmarkInfo,
+    Finding,
+    NavigationInfo,
+    PageInfo,
+    ProjectInventory,
+    RuleMetadata,
+    TmdlObjectInfo,
+    VisualInfo,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +31,11 @@ class RuleContext:
     inventory: ProjectInventory = field(default_factory=ProjectInventory)
     references: dict[Path, tuple[Path, ...]] = field(default_factory=dict)
     limitations: tuple[str, ...] = ()
+    pages: tuple[PageInfo, ...] = ()
+    visuals: tuple[VisualInfo, ...] = ()
+    bookmarks: tuple[BookmarkInfo, ...] = ()
+    navigation_targets: tuple[NavigationInfo, ...] = ()
+    tmdl_objects: tuple[TmdlObjectInfo, ...] = ()
 
 
 class Rule(Protocol):
@@ -31,4 +45,3 @@ class Rule(Protocol):
 
     def check(self, context: RuleContext) -> tuple[Finding, ...]:
         """Return findings for the current context."""
-
