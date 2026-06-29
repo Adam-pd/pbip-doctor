@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a rule, report format, or workflow improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Public documentation or schema
+      description: Link to Microsoft documentation or public schema when applicable.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope acknowledgement
+      options:
+        - label: This does not require PBIX parsing.
+          required: true
+        - label: This can be implemented read-only.
+          required: true

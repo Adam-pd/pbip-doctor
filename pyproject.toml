@@ -6,6 +6,7 @@ build-backend = "hatchling.build"
 name = "pbip-doctor"
 version = "0.1.0"
 description = "Static analysis and quality checks for Microsoft Power BI PBIP, PBIR, and TMDL projects."
+readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
@@ -28,6 +29,12 @@ dependencies = [
   "typer>=0.12",
 ]
 
+[project.urls]
+Homepage = "https://github.com/pbip-doctor/pbip-doctor"
+Issues = "https://github.com/pbip-doctor/pbip-doctor/issues"
+Documentation = "https://github.com/pbip-doctor/pbip-doctor#readme"
+Source = "https://github.com/pbip-doctor/pbip-doctor"
+
 [project.optional-dependencies]
 dev = [
   "mypy>=1.10",
@@ -47,6 +54,18 @@ packages = ["src/pbip_doctor"]
 addopts = "--strict-markers --strict-config"
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.coverage.run]
+branch = true
+source = ["pbip_doctor"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80
+exclude_also = [
+  "if __name__ == .__main__.:",
+  "if TYPE_CHECKING:",
+]
 
 [tool.ruff]
 line-length = 100
@@ -70,4 +89,3 @@ python_version = "3.11"
 strict = true
 mypy_path = "src"
 packages = ["pbip_doctor"]
-
