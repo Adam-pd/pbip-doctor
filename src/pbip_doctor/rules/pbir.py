@@ -113,6 +113,8 @@ class VisualOverlapRule:
 
     def check(self, context: RuleContext) -> tuple[Finding, ...]:
         by_page: dict[str, list[VisualInfo]] = defaultdict(list)
+        options = context.rule_options.get(self.metadata.rule_id, {})
+        threshold = _float_option(options, "overlap_threshold", 0.5)
         for visual in context.visuals:
             if visual.page_name and _has_layout(visual):
                 by_page[visual.page_name].append(visual)
@@ -120,7 +122,7 @@ class VisualOverlapRule:
         for page_name, visuals in by_page.items():
             for left, right in combinations(visuals, 2):
                 overlap_ratio = _overlap_ratio(left, right)
-                if overlap_ratio >= 0.5:
+                if overlap_ratio >= threshold:
                     findings.append(
                         make_finding(
                             self.metadata,
@@ -280,6 +282,11 @@ def _valid_page_names(pages: tuple[PageInfo, ...]) -> set[str]:
         if page.display_name:
             names.add(page.display_name)
     return names
+
+
+def _float_option(options: dict[str, object], key: str, default: float) -> float:
+    value = options.get(key, default)
+    return value if isinstance(value, float | int) and not isinstance(value, bool) else default
 
 
 def _has_layout(visual: VisualInfo) -> bool:

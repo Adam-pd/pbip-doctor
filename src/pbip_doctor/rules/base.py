@@ -31,6 +31,7 @@ class RuleContext:
     inventory: ProjectInventory = field(default_factory=ProjectInventory)
     references: dict[Path, tuple[Path, ...]] = field(default_factory=dict)
     limitations: tuple[str, ...] = ()
+    rule_options: dict[str, dict[str, Any]] = field(default_factory=dict)
     pages: tuple[PageInfo, ...] = ()
     visuals: tuple[VisualInfo, ...] = ()
     bookmarks: tuple[BookmarkInfo, ...] = ()

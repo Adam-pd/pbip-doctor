@@ -2,18 +2,35 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from pbip_doctor.discovery import collect_files, discover_project
 from pbip_doctor.inventory import build_inventory
 from pbip_doctor.json_tools import parse_json_files, walk_json
-from pbip_doctor.models import Finding, ScanResult
+from pbip_doctor.models import Finding, ScanResult, Severity
 from pbip_doctor.rules import RuleContext, RuleRegistry
 
 
-def scan_path(path: Path, registry: RuleRegistry | None = None) -> ScanResult:
+@dataclass(frozen=True, slots=True)
+class RuleExecutionConfig:
+    """Rule execution overrides from configuration or CLI."""
+
+    disabled_rules: frozenset[str] = frozenset()
+    severity_overrides: dict[str, Severity] | None = None
+    rule_options: dict[str, dict[str, object]] | None = None
+
+
+def scan_path(
+    path: Path,
+    registry: RuleRegistry | None = None,
+    rule_config: RuleExecutionConfig | None = None,
+) -> ScanResult:
     """Scan a target path and return a complete result."""
 
+    rule_config = rule_config or RuleExecutionConfig()
+    severity_overrides = rule_config.severity_overrides or {}
+    rule_options = rule_config.rule_options or {}
     discovery = discover_project(path)
     files = collect_files(discovery.project_root)
     json_files, json_errors = parse_json_files(files)
@@ -32,6 +49,7 @@ def scan_path(path: Path, registry: RuleRegistry | None = None) -> ScanResult:
         json_errors=json_errors,
         inventory=inventory,
         references=references,
+        rule_options=rule_options,
         pages=pages,
         visuals=visuals,
         bookmarks=bookmarks,
@@ -41,7 +59,15 @@ def scan_path(path: Path, registry: RuleRegistry | None = None) -> ScanResult:
     findings: list[Finding] = []
     if registry is not None:
         for rule in registry.all():
+            if rule.metadata.rule_id in rule_config.disabled_rules:
+                continue
             findings.extend(rule.check(context))
+    findings = [
+        replace(finding, severity=severity_overrides[finding.rule_id])
+        if finding.rule_id in severity_overrides
+        else finding
+        for finding in findings
+    ]
     return ScanResult(
         target_path=discovery.target_path,
         project_root=discovery.project_root,

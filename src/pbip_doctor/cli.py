@@ -9,16 +9,26 @@ from typing import Annotated
 import typer
 
 from pbip_doctor import __version__
-from pbip_doctor.models import ScanResult
+from pbip_doctor.config import (
+    ConfigError,
+    disabled_rules,
+    load_config,
+    rule_options,
+    severity_overrides,
+    write_default_config,
+)
+from pbip_doctor.models import FailOn, ScanResult
 from pbip_doctor.reports import render_console, render_html, render_json, render_markdown
 from pbip_doctor.rules.defaults import build_default_registry
-from pbip_doctor.scanner import scan_path
+from pbip_doctor.scanner import RuleExecutionConfig, scan_path
 
 app = typer.Typer(
     name="pbip-doctor",
     help="Static analysis and quality checks for Power BI PBIP/PBIR/TMDL projects.",
     no_args_is_help=True,
 )
+config_app = typer.Typer(help="Configuration commands.")
+app.add_typer(config_app, name="config")
 
 
 class OutputFormat(StrEnum):
@@ -30,18 +40,50 @@ class OutputFormat(StrEnum):
     HTML = "html"
 
 
-class FailOn(StrEnum):
-    """Exit-code threshold."""
-
-    WARNING = "warning"
-    ERROR = "error"
-
-
 @app.command()
 def version() -> None:
     """Print the PBIP Doctor version."""
 
     typer.echo(f"PBIP Doctor {__version__}")
+
+
+@app.command()
+def init(
+    force: Annotated[
+        bool,
+        typer.Option("--force", help="Overwrite an existing pbip-doctor.yml."),
+    ] = False,
+) -> None:
+    """Create a default pbip-doctor.yml file."""
+
+    try:
+        path = write_default_config(Path.cwd(), force=force)
+    except ConfigError as exc:
+        typer.echo(f"Configuration error: {exc}", err=True)
+        raise typer.Exit(code=3) from exc
+    typer.echo(f"Created {path}")
+
+
+@config_app.command("validate")
+def validate_config(
+    config_path: Annotated[
+        Path | None,
+        typer.Option("--config", help="Path to a PBIP Doctor configuration file."),
+    ] = None,
+) -> None:
+    """Validate configuration without scanning a project."""
+
+    try:
+        loaded = load_config(config_path, Path.cwd())
+    except ConfigError as exc:
+        typer.echo(f"Configuration error: {exc}", err=True)
+        raise typer.Exit(code=3) from exc
+    for warning in loaded.warnings:
+        typer.echo(f"WARNING: {warning}", err=True)
+    if loaded.config.path is None:
+        typer.echo("No configuration file found. Built-in defaults are valid.")
+    else:
+        typer.echo(f"Configuration is valid: {loaded.config.path}")
 
 
 @app.command()
@@ -62,40 +104,71 @@ def rules() -> None:
 
 @app.command()
 def scan(
-    path: Annotated[Path, typer.Argument(help="Path inside a PBIP/PBIR/TMDL project.")],
+    path: Annotated[
+        Path | None,
+        typer.Argument(help="Path inside a PBIP/PBIR/TMDL project."),
+    ] = None,
     output_format: Annotated[
-        OutputFormat,
+        OutputFormat | None,
         typer.Option("--format", help="Report format."),
-    ] = OutputFormat.CONSOLE,
+    ] = None,
     fail_on: Annotated[
-        FailOn,
+        FailOn | None,
         typer.Option("--fail-on", help="Return non-zero only at or above this severity."),
-    ] = FailOn.WARNING,
+    ] = None,
     output: Annotated[
         Path | None,
         typer.Option("--output", "-o", help="Write the report to a file instead of stdout."),
+    ] = None,
+    config_path: Annotated[
+        Path | None,
+        typer.Option("--config", help="Path to a PBIP Doctor configuration file."),
     ] = None,
 ) -> None:
     """Scan a project and print a report."""
 
     try:
-        result = scan_path(path, build_default_registry())
-        rendered = _render(result, output_format)
-        if output is not None:
-            output.parent.mkdir(parents=True, exist_ok=True)
-            output.write_text(rendered, encoding="utf-8")
+        config_start = path or Path.cwd()
+        loaded = load_config(config_path, config_start)
+        for warning in loaded.warnings:
+            typer.echo(f"WARNING: {warning}", err=True)
+        config = loaded.config
+        target_path = path or config.scan.paths[0]
+        resolved_format = output_format or OutputFormat(config.output.format)
+        resolved_output = output if output is not None else config.output.path
+        resolved_fail_on = fail_on or config.ci.fail_on
+        result = scan_path(
+            target_path,
+            build_default_registry(),
+            RuleExecutionConfig(
+                disabled_rules=disabled_rules(config),
+                severity_overrides=severity_overrides(config),
+                rule_options=rule_options(config),
+            ),
+        )
+        rendered = _render(result, resolved_format)
+        if resolved_output is not None:
+            resolved_output.parent.mkdir(parents=True, exist_ok=True)
+            resolved_output.write_text(rendered, encoding="utf-8")
         else:
             typer.echo(rendered)
-        raise typer.Exit(code=_exit_code(result.summary.errors, result.summary.warnings, fail_on))
+        raise typer.Exit(
+            code=_exit_code(result.summary.errors, result.summary.warnings, resolved_fail_on)
+        )
     except typer.Exit:
         raise
+    except ConfigError as exc:
+        typer.echo(f"Configuration error: {exc}", err=True)
+        raise typer.Exit(code=3) from exc
     except Exception as exc:
         typer.echo(f"PBIP Doctor failed: {exc}", err=True)
         raise typer.Exit(code=3) from exc
 
 
 def _exit_code(errors: int, warnings: int, fail_on: FailOn) -> int:
-    if errors:
+    if fail_on is FailOn.NONE:
+        return 0
+    if errors and fail_on in {FailOn.ERROR, FailOn.WARNING}:
         return 2
     if warnings and fail_on is FailOn.WARNING:
         return 1

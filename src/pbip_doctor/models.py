@@ -16,6 +16,14 @@ class Severity(StrEnum):
     INFO = "INFO"
 
 
+class FailOn(StrEnum):
+    """Failure threshold used by CLI, configuration, and GitHub Actions."""
+
+    NONE = "none"
+    WARNING = "warning"
+    ERROR = "error"
+
+
 class RuleStatus(StrEnum):
     """Lifecycle state for rules exposed by the CLI."""
 
