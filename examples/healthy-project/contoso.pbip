@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "artifacts": [
+    {
+      "type": "Report",
+      "path": "Contoso.Report"
+    },
+    {
+      "type": "SemanticModel",
+      "path": "Contoso.SemanticModel"
+    }
+  ]
+}

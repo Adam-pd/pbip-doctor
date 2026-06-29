@@ -1,0 +1,8 @@
+table Sales
+  column Amount
+    dataType: decimal
+  column OrderDate
+    dataType: dateTime
+  measure Revenue = SUM(Sales[Amount])
+
+expression SalesSource = Sql.Database("demo-sql.example", "ContosoSales")

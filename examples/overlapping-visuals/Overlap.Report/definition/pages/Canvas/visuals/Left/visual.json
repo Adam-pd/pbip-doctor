@@ -1,0 +1,10 @@
+{
+  "name": "Left",
+  "visualType": "barChart",
+  "position": {
+    "x": 120,
+    "y": 120,
+    "width": 400,
+    "height": 300
+  }
+}

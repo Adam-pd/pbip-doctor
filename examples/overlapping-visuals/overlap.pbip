@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "artifacts": [
+    {
+      "type": "Report",
+      "path": "Overlap.Report"
+    },
+    {
+      "type": "SemanticModel",
+      "path": "Overlap.SemanticModel"
+    }
+  ]
+}

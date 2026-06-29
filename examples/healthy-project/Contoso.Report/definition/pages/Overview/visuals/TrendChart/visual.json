@@ -1,0 +1,11 @@
+{
+  "name": "TrendChart",
+  "visualType": "lineChart",
+  "position": {
+    "x": 360,
+    "y": 32,
+    "width": 640,
+    "height": 320
+  },
+  "targetPage": "Overview"
+}

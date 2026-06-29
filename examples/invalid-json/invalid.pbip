@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "artifacts": [
+    {
+      "type": "Report",
+      "path": "Invalid.Report"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+.pbi/
+*.pbix
+*.pbit
+*.tmp
+*.log
+__pycache__/

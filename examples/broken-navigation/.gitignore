@@ -1,0 +1,5 @@
+.pbi/
+*.pbix
+*.pbit
+*.tmp
+*.log

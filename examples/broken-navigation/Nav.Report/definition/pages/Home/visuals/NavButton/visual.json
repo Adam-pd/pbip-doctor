@@ -1,0 +1,11 @@
+{
+  "name": "NavButton",
+  "visualType": "button",
+  "position": {
+    "x": 64,
+    "y": 64,
+    "width": 160,
+    "height": 48
+  },
+  "targetPage": "MissingPage"
+}

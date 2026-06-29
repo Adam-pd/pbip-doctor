@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "artifacts": [
+    {
+      "type": "Report",
+      "path": "Nav.Report"
+    },
+    {
+      "type": "SemanticModel",
+      "path": "Nav.SemanticModel"
+    }
+  ]
+}
