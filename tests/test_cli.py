@@ -26,6 +26,14 @@ def test_scan_healthy_project_json() -> None:
     assert payload["summary"] == {"errors": 0, "infos": 0, "warnings": 0}
 
 
+def test_scan_sarif_output() -> None:
+    result = runner.invoke(app, ["scan", str(EXAMPLES / "broken-navigation"), "--format", "sarif"])
+
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    assert payload["version"] == "2.1.0"
+
+
 def test_scan_warning_exit_code_can_be_relaxed() -> None:
     warning_path = EXAMPLES / "overlapping-visuals"
 

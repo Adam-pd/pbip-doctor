@@ -18,7 +18,17 @@ from pbip_doctor.config import (
     write_default_config,
 )
 from pbip_doctor.models import FailOn, ScanResult
-from pbip_doctor.reports import render_console, render_html, render_json, render_markdown
+from pbip_doctor.reports import (
+    emit_annotations,
+    is_github_actions,
+    render_console,
+    render_html,
+    render_job_summary,
+    render_json,
+    render_markdown,
+    render_sarif,
+    write_step_summary,
+)
 from pbip_doctor.rules.defaults import build_default_registry
 from pbip_doctor.scanner import RuleExecutionConfig, scan_path
 
@@ -38,6 +48,7 @@ class OutputFormat(StrEnum):
     JSON = "json"
     MARKDOWN = "markdown"
     HTML = "html"
+    SARIF = "sarif"
 
 
 @app.command()
@@ -152,6 +163,11 @@ def scan(
             resolved_output.write_text(rendered, encoding="utf-8")
         else:
             typer.echo(rendered)
+        if is_github_actions():
+            if config.ci.annotations:
+                for command in emit_annotations(result.findings):
+                    typer.echo(command)
+            write_step_summary(render_job_summary(result))
         raise typer.Exit(
             code=_exit_code(result.summary.errors, result.summary.warnings, resolved_fail_on)
         )
@@ -182,4 +198,6 @@ def _render(result: ScanResult, output_format: OutputFormat) -> str:
         return render_markdown(result)
     if output_format is OutputFormat.HTML:
         return render_html(result)
+    if output_format is OutputFormat.SARIF:
+        return render_sarif(result.project_root, result.findings)
     return render_console(result)
