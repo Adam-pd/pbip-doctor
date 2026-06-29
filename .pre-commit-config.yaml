@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.5.7
+    rev: v0.15.20
     hooks:
       - id: ruff
         args: ["--fix"]
@@ -11,5 +11,11 @@ repos:
       - id: mypy
         name: mypy
         entry: mypy src
-        language: system
+        language: python
+        additional_dependencies:
+          - jsonschema>=4.22
+          - mypy>=1.10
+          - PyYAML>=6.0
+          - typer>=0.12
+          - types-PyYAML>=6.0
         pass_filenames: false
