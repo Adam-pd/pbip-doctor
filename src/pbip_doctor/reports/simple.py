@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from pbip_doctor import __version__
 from pbip_doctor.models import Finding, ScanResult
 
 
@@ -33,6 +34,9 @@ def render_console(result: ScanResult) -> str:
         lines.append(f"{finding.severity} {finding.rule_id}{suffix} {location}: {finding.message}")
         if finding.suggestion:
             lines.append(f"  Fix: {finding.suggestion}")
+    if result.limitations:
+        lines.append("Limitations:")
+        lines.extend(f"  - {item}" for item in result.limitations)
     return "\n".join(lines)
 
 
@@ -112,6 +116,18 @@ def render_html(result: ScanResult) -> str:
     page_options = "\n".join(f'<option value="{_h(page)}">{_h(page)}</option>' for page in pages)
     rows = "\n".join(_html_finding_row(finding) for finding in result.findings)
     rows = rows or '<tr><td colspan="6" class="empty">No findings.</td></tr>'
+    limitations = "\n".join(f"<li>{_h(item)}</li>" for item in result.limitations)
+    limitations_section = (
+        f"""
+    <section>
+      <h2>Limitations</h2>
+      <ul>
+        {limitations}
+      </ul>
+    </section>"""
+        if result.limitations
+        else ""
+    )
     summary = result.summary
     return f"""<!doctype html>
 <html lang="en">
@@ -282,6 +298,7 @@ def render_html(result: ScanResult) -> str:
         </tbody>
       </table>
     </section>
+    {limitations_section}
   </main>
   <script>
     const severityFilter = document.getElementById('severity-filter');
@@ -307,7 +324,7 @@ def _result_to_dict(result: ScanResult) -> dict[str, Any]:
     summary = result.summary
     return {
         "schema_version": "1.0",
-        "tool": {"name": "PBIP Doctor", "version": "0.1.0"},
+        "tool": {"name": "PBIP Doctor", "version": __version__},
         "target_path": str(result.target_path),
         "project_root": str(result.project_root),
         "is_project": result.is_project,

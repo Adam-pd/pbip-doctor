@@ -68,6 +68,40 @@ def discover_project(path: Path) -> ProjectDiscovery:
     return _make_discovery(target_path, start, summary)
 
 
+def discover_project_roots(
+    path: Path,
+    *,
+    exclude: tuple[str, ...] = DEFAULT_EXCLUDE_PATTERNS,
+    follow_symlinks: bool = False,
+) -> tuple[ProjectDiscovery, ...]:
+    """Find project roots under a parent directory without descending into them."""
+
+    target_path = path.resolve()
+    start = target_path if target_path.is_dir() else target_path.parent
+    if not start.exists() or not start.is_dir():
+        return ()
+
+    patterns = tuple(_normalize_pattern(pattern) for pattern in exclude)
+    discoveries: list[ProjectDiscovery] = []
+    for current, dir_names, _file_names in os.walk(start, followlinks=follow_symlinks):
+        current_path = Path(current)
+        kept_dirs = _kept_directory_names(
+            current_path,
+            dir_names,
+            start,
+            patterns,
+            follow_symlinks=follow_symlinks,
+        )
+        summary = _summarize(current_path)
+        if summary.is_project:
+            discoveries.append(_make_discovery(target_path, current_path, summary))
+            dir_names[:] = []
+            continue
+        dir_names[:] = kept_dirs
+
+    return tuple(sorted(discoveries, key=lambda item: str(item.project_root)))
+
+
 def collect_files(
     root: Path,
     *,
@@ -87,17 +121,13 @@ def collect_files(
     files: list[Path] = []
     for current, dir_names, file_names in os.walk(root, followlinks=follow_symlinks):
         current_path = Path(current)
-        kept_dirs: list[str] = []
-        for dirname in sorted(dir_names):
-            directory = current_path / dirname
-            if dirname in IGNORED_DIRECTORIES:
-                continue
-            if directory.is_symlink() and not follow_symlinks:
-                continue
-            if _is_excluded(directory, root, patterns):
-                continue
-            kept_dirs.append(dirname)
-        dir_names[:] = kept_dirs
+        dir_names[:] = _kept_directory_names(
+            current_path,
+            dir_names,
+            root,
+            patterns,
+            follow_symlinks=follow_symlinks,
+        )
 
         for filename in sorted(file_names):
             path = current_path / filename
@@ -108,6 +138,27 @@ def collect_files(
             if path.is_file():
                 files.append(path)
     return tuple(sorted(files))
+
+
+def _kept_directory_names(
+    current_path: Path,
+    dir_names: list[str],
+    root: Path,
+    patterns: tuple[str, ...],
+    *,
+    follow_symlinks: bool,
+) -> list[str]:
+    kept_dirs: list[str] = []
+    for dirname in sorted(dir_names):
+        directory = current_path / dirname
+        if dirname in IGNORED_DIRECTORIES:
+            continue
+        if directory.is_symlink() and not follow_symlinks:
+            continue
+        if _is_excluded(directory, root, patterns):
+            continue
+        kept_dirs.append(dirname)
+    return kept_dirs
 
 
 def _normalize_pattern(pattern: str) -> str:

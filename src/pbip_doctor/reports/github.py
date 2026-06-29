@@ -123,7 +123,7 @@ def _annotation_command(finding: Finding) -> str | None:
 
 
 def _finding_summary_lines(finding: Finding) -> list[str]:
-    title = f"### {_md(finding.rule_id)} — {_md(finding.message)}"
+    title = f"### {_md(finding.rule_id)} - {_md(finding.message)}"
     lines = [title, ""]
     if finding.location is not None:
         lines.append(f"* File: `{_md(finding.location.path.as_posix())}`")
