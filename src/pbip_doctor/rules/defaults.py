@@ -3,6 +3,14 @@
 from __future__ import annotations
 
 from pbip_doctor.rules.git import LocalCacheTrackedRiskRule, MissingGitignoreRule
+from pbip_doctor.rules.pbip import (
+    AbsolutePathRule,
+    JsonSyntaxRule,
+    LocalCacheFileRule,
+    MissingProjectRule,
+    MissingReferenceRule,
+    PathLengthRule,
+)
 from pbip_doctor.rules.pbir import (
     DuplicatePageNameRule,
     InconsistentPageSizeRule,
@@ -11,14 +19,6 @@ from pbip_doctor.rules.pbir import (
     PageDefinitionRule,
     VisualOutOfBoundsRule,
     VisualOverlapRule,
-)
-from pbip_doctor.rules.pbip import (
-    AbsolutePathRule,
-    JsonSyntaxRule,
-    LocalCacheFileRule,
-    MissingProjectRule,
-    MissingReferenceRule,
-    PathLengthRule,
 )
 from pbip_doctor.rules.registry import RuleRegistry
 from pbip_doctor.rules.tmdl import DuplicateTmdlNameRule, TmdlReadableRule

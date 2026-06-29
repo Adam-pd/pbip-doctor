@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-
 IGNORED_DIRECTORIES = {
     ".git",
     ".hg",
@@ -51,18 +50,18 @@ def discover_project(path: Path) -> ProjectDiscovery:
 
     for candidate, summary in matches:
         if summary.pbip_files:
-            return ProjectDiscovery(target_path=target_path, project_root=candidate, **_as_kwargs(summary))
+            return _make_discovery(target_path, candidate, summary)
 
     for candidate, summary in matches:
         if summary.report_dirs or summary.semantic_model_dirs:
-            return ProjectDiscovery(target_path=target_path, project_root=candidate, **_as_kwargs(summary))
+            return _make_discovery(target_path, candidate, summary)
 
     if matches:
         candidate, summary = matches[0]
-        return ProjectDiscovery(target_path=target_path, project_root=candidate, **_as_kwargs(summary))
+        return _make_discovery(target_path, candidate, summary)
 
     summary = _summarize(start)
-    return ProjectDiscovery(target_path=target_path, project_root=start, **_as_kwargs(summary))
+    return _make_discovery(target_path, start, summary)
 
 
 def collect_files(root: Path) -> tuple[Path, ...]:
@@ -94,12 +93,16 @@ def _summarize(path: Path) -> _Summary:
         return _Summary(False, (), (), (), (), ())
 
     pbip_files = tuple(sorted(path.glob("*.pbip")))
-    report_dirs = tuple(sorted(p for p in path.iterdir() if p.is_dir() and p.name.endswith(".Report")))
+    report_dirs = tuple(
+        sorted(p for p in path.iterdir() if p.is_dir() and p.name.endswith(".Report"))
+    )
     semantic_model_dirs = tuple(
         sorted(p for p in path.iterdir() if p.is_dir() and p.name.endswith(".SemanticModel"))
     )
     direct_pbir = (path / "definition.pbir",) if (path / "definition.pbir").is_file() else ()
-    child_pbir = tuple(p / "definition.pbir" for p in report_dirs if (p / "definition.pbir").is_file())
+    child_pbir = tuple(
+        p / "definition.pbir" for p in report_dirs if (p / "definition.pbir").is_file()
+    )
     pbir_files = tuple(sorted((*direct_pbir, *child_pbir)))
     direct_definition = (path / "definition",) if (path / "definition").is_dir() else ()
     child_definition = tuple(
@@ -119,12 +122,14 @@ def _summarize(path: Path) -> _Summary:
     )
 
 
-def _as_kwargs(summary: _Summary) -> dict[str, object]:
-    return {
-        "is_project": summary.is_project,
-        "pbip_files": summary.pbip_files,
-        "pbir_files": summary.pbir_files,
-        "report_dirs": summary.report_dirs,
-        "semantic_model_dirs": summary.semantic_model_dirs,
-        "definition_dirs": summary.definition_dirs,
-    }
+def _make_discovery(target_path: Path, project_root: Path, summary: _Summary) -> ProjectDiscovery:
+    return ProjectDiscovery(
+        target_path=target_path,
+        project_root=project_root,
+        is_project=summary.is_project,
+        pbip_files=summary.pbip_files,
+        pbir_files=summary.pbir_files,
+        report_dirs=summary.report_dirs,
+        semantic_model_dirs=summary.semantic_model_dirs,
+        definition_dirs=summary.definition_dirs,
+    )

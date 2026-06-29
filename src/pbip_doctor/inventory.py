@@ -108,7 +108,10 @@ def _pages_from_manifest(path: Path, obj: dict[str, Any]) -> list[PageInfo]:
                 name=name,
                 display_name=_string_value(item, "displayName", "display_name"),
                 width=_number_from_candidates(item, ("width", "canvas.width", "pageSize.width")),
-                height=_number_from_candidates(item, ("height", "canvas.height", "pageSize.height")),
+                height=_number_from_candidates(
+                    item,
+                    ("height", "canvas.height", "pageSize.height"),
+                ),
             )
         )
     return pages
@@ -181,7 +184,11 @@ def _extract_navigation_targets(
                     NavigationInfo(
                         path=_relative(path, root),
                         target_page=value,
-                        source_page=source_visual.page_name if source_visual else _page_name_from_path(path),
+                        source_page=(
+                            source_visual.page_name
+                            if source_visual
+                            else _page_name_from_path(path)
+                        ),
                         source_visual=source_visual.name if source_visual else path.parent.name,
                     )
                 )
@@ -201,7 +208,9 @@ def _extract_tmdl_objects(files: tuple[Path, ...]) -> tuple[TmdlObjectInfo, ...]
             match = TMDL_OBJECT_RE.match(line)
             if match:
                 kind, name = match.groups()
-                objects.append(TmdlObjectInfo(path=path, kind=kind.lower(), name=_clean_tmdl_name(name)))
+                objects.append(
+                    TmdlObjectInfo(path=path, kind=kind.lower(), name=_clean_tmdl_name(name))
+                )
     return tuple(objects)
 
 

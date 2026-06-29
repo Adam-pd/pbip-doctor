@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from pbip_doctor.models import Finding, RuleMetadata, Severity
+from pbip_doctor.models import Finding, RuleMetadata, Severity, TmdlObjectInfo
 from pbip_doctor.rules.base import RuleContext
 from pbip_doctor.rules.common import make_finding
 
@@ -47,21 +47,21 @@ class DuplicateTmdlNameRule:
     )
 
     def check(self, context: RuleContext) -> tuple[Finding, ...]:
-        by_name: dict[tuple[str, str], list[object]] = defaultdict(list)
+        by_name: dict[tuple[str, str], list[TmdlObjectInfo]] = defaultdict(list)
         for item in context.tmdl_objects:
             by_name[(item.kind, item.name.casefold())].append(item)
         findings: list[Finding] = []
         for (kind, _name), items in by_name.items():
             if len(items) < 2:
                 continue
-            display_name = items[0].name  # type: ignore[attr-defined]
+            display_name = items[0].name
             for item in items:
                 findings.append(
                     make_finding(
                         self.metadata,
                         f"Duplicate TMDL {kind} name '{display_name}'.",
                         context,
-                        item.path,  # type: ignore[attr-defined]
+                        item.path,
                         details={"kind": kind, "name": display_name},
                     )
                 )

@@ -106,7 +106,8 @@ def render_html(result: ScanResult) -> str:
     data = _result_to_dict(result)
     pages = sorted({finding.page for finding in result.findings if finding.page})
     severity_options = "\n".join(
-        f'<option value="{severity}">{severity}</option>' for severity in ("ERROR", "WARNING", "INFO")
+        f'<option value="{severity}">{severity}</option>'
+        for severity in ("ERROR", "WARNING", "INFO")
     )
     page_options = "\n".join(f'<option value="{_h(page)}">{_h(page)}</option>' for page in pages)
     rows = "\n".join(_html_finding_row(finding) for finding in result.findings)
@@ -236,7 +237,8 @@ def render_html(result: ScanResult) -> str:
         <div class="stat"><span>Info</span><strong>{summary.infos}</strong></div>
         <div class="stat"><span>Pages</span><strong>{result.inventory.page_count}</strong></div>
         <div class="stat"><span>Visuals</span><strong>{result.inventory.visual_count}</strong></div>
-        <div class="stat"><span>Measures</span><strong>{result.inventory.measure_count}</strong></div>
+        <div class="stat"><span>Measures</span>
+          <strong>{result.inventory.measure_count}</strong></div>
       </div>
     </header>
     <section>
@@ -244,7 +246,9 @@ def render_html(result: ScanResult) -> str:
       <p>Project detected: <strong>{'yes' if result.is_project else 'no'}</strong></p>
       <p>Bookmarks: <strong>{result.inventory.bookmark_count}</strong>,
       semantic model tables: <strong>{result.inventory.semantic_model_table_count}</strong>.</p>
-      <script type="application/json" id="pbip-doctor-data">{_h(json.dumps(data, sort_keys=True))}</script>
+      <script type="application/json" id="pbip-doctor-data">
+        {_h(json.dumps(data, sort_keys=True))}
+      </script>
     </section>
     <section>
       <h2>Findings</h2>

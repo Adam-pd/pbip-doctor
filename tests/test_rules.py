@@ -16,7 +16,10 @@ def make_project(root: Path) -> None:
     write_json(root / "demo.pbip", {"artifacts": [{"path": "Demo.Report"}]})
     write_json(root / ".gitignore", {"note": "not a real gitignore but exists for tests"})
     write_json(root / "Demo.Report" / "definition.pbir", {"version": "1.0"})
-    write_json(root / "Demo.Report" / "definition" / "pages" / "Page1" / "page.json", {"name": "Page1", "width": 100, "height": 100})
+    write_json(
+        root / "Demo.Report" / "definition" / "pages" / "Page1" / "page.json",
+        {"name": "Page1", "width": 100, "height": 100},
+    )
 
 
 def rule_ids_for(path: Path) -> set[str]:
@@ -39,12 +42,13 @@ def test_json_syntax_rule_reports_invalid_json(tmp_path: Path) -> None:
 
 def test_pbir_layout_rules_detect_out_of_bounds_and_overlap(tmp_path: Path) -> None:
     make_project(tmp_path)
+    visual_root = tmp_path / "Demo.Report" / "definition" / "pages" / "Page1" / "visuals"
     write_json(
-        tmp_path / "Demo.Report" / "definition" / "pages" / "Page1" / "visuals" / "A" / "visual.json",
+        visual_root / "A" / "visual.json",
         {"name": "A", "position": {"x": 10, "y": 10, "width": 80, "height": 80}},
     )
     write_json(
-        tmp_path / "Demo.Report" / "definition" / "pages" / "Page1" / "visuals" / "B" / "visual.json",
+        visual_root / "B" / "visual.json",
         {"name": "B", "position": {"x": 20, "y": 20, "width": 90, "height": 90}},
     )
 
@@ -59,6 +63,9 @@ def test_tmdl_duplicate_names_are_reported(tmp_path: Path) -> None:
     table_dir = tmp_path / "Demo.SemanticModel" / "definition" / "tables"
     table_dir.mkdir(parents=True)
     (table_dir / "Sales.tmdl").write_text("table Sales\n  measure Revenue = 1\n", encoding="utf-8")
-    (table_dir / "SalesCopy.tmdl").write_text("table Sales\n  measure Revenue = 2\n", encoding="utf-8")
+    (table_dir / "SalesCopy.tmdl").write_text(
+        "table Sales\n  measure Revenue = 2\n",
+        encoding="utf-8",
+    )
 
     assert "TMDL002" in rule_ids_for(tmp_path)

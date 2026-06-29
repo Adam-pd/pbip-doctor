@@ -15,7 +15,10 @@ def test_scan_extracts_inventory_from_synthetic_project(tmp_path: Path) -> None:
     report = tmp_path / "Demo.Report"
     model = tmp_path / "Demo.SemanticModel" / "definition" / "tables"
     write_json(tmp_path / "demo.pbip", {"artifacts": [{"path": "Demo.Report"}]})
-    write_json(report / "definition.pbir", {"datasetReference": {"byPath": {"path": "../Demo.SemanticModel"}}})
+    write_json(
+        report / "definition.pbir",
+        {"datasetReference": {"byPath": {"path": "../Demo.SemanticModel"}}},
+    )
     write_json(
         report / "definition" / "pages" / "Page1" / "page.json",
         {"name": "Page1", "displayName": "Overview", "width": 1280, "height": 720},
@@ -53,5 +56,7 @@ def test_scan_records_json_errors(tmp_path: Path) -> None:
     result = scan_path(tmp_path)
 
     assert result.is_project is True
-    assert result.json_errors == {broken: "Expecting property name enclosed in double quotes at line 1, column 3"}
+    assert result.json_errors == {
+        broken: "Expecting property name enclosed in double quotes at line 1, column 3"
+    }
     assert result.findings == ()

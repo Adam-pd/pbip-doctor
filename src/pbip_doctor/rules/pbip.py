@@ -100,8 +100,12 @@ class LocalCacheFileRule:
         rule_id="PBIP004",
         title="Cache or local settings file detected",
         default_severity=Severity.WARNING,
-        description="Files that are usually local, generated, or binary Power BI artifacts were found.",
-        suggestion="Keep generated cache, local settings, and PBIX/PBIT files out of source control.",
+        description=(
+            "Files that are usually local, generated, or binary Power BI artifacts were found."
+        ),
+        suggestion=(
+            "Keep generated cache, local settings, and PBIX/PBIT files out of source control."
+        ),
     )
 
     def check(self, context: RuleContext) -> tuple[Finding, ...]:
@@ -169,7 +173,9 @@ class PathLengthRule:
         rule_id="PBIP006",
         title="Project path is close to Windows path length limits",
         default_severity=Severity.WARNING,
-        description="Very long paths can fail in Windows tooling and older automation environments.",
+        description=(
+            "Very long paths can fail in Windows tooling and older automation environments."
+        ),
         suggestion="Shorten deeply nested report, page, visual, or semantic model paths.",
     )
 
@@ -182,7 +188,9 @@ class PathLengthRule:
                 message = f"Path length is {length}, which exceeds the common Windows limit of 260."
             elif length >= 240:
                 severity = Severity.WARNING
-                message = f"Path length is {length}, which is close to the common Windows limit of 260."
+                message = (
+                    f"Path length is {length}, which is close to the common Windows limit of 260."
+                )
             else:
                 continue
             findings.append(

@@ -27,7 +27,9 @@ class PageDefinitionRule:
             return ()
         findings: list[Finding] = []
         page_errors = [
-            path for path in context.json_errors if path.name == "page.json" or path.name == "pages.json"
+            path
+            for path in context.json_errors
+            if path.name == "page.json" or path.name == "pages.json"
         ]
         for path in page_errors:
             findings.append(
@@ -71,7 +73,13 @@ class VisualOutOfBoundsRule:
             assert visual.y is not None
             assert visual.width is not None
             assert visual.height is not None
-            if visual.x < 0 or visual.y < 0 or visual.x + visual.width > page.width or visual.y + visual.height > page.height:
+            outside_page = (
+                visual.x < 0
+                or visual.y < 0
+                or visual.x + visual.width > page.width
+                or visual.y + visual.height > page.height
+            )
+            if outside_page:
                 findings.append(
                     make_finding(
                         self.metadata,
@@ -116,7 +124,10 @@ class VisualOverlapRule:
                     findings.append(
                         make_finding(
                             self.metadata,
-                            f"Visuals '{left.name}' and '{right.name}' overlap by {overlap_ratio:.0%}.",
+                            (
+                                f"Visuals '{left.name}' and '{right.name}' "
+                                f"overlap by {overlap_ratio:.0%}."
+                            ),
                             context,
                             left.path,
                             page=page_name,
@@ -195,7 +206,10 @@ class MissingBookmarkTargetRule:
                 findings.append(
                     make_finding(
                         self.metadata,
-                        f"Bookmark '{bookmark.name}' references missing page '{bookmark.target_page}'.",
+                        (
+                            f"Bookmark '{bookmark.name}' references missing page "
+                            f"'{bookmark.target_page}'."
+                        ),
                         context,
                         bookmark.path,
                         details={"bookmark": bookmark.name, "target_page": bookmark.target_page},
@@ -215,7 +229,9 @@ class InconsistentPageSizeRule:
     )
 
     def check(self, context: RuleContext) -> tuple[Finding, ...]:
-        sized_pages = [page for page in context.pages if page.width is not None and page.height is not None]
+        sized_pages = [
+            page for page in context.pages if page.width is not None and page.height is not None
+        ]
         if len(sized_pages) < 2:
             return ()
         size_counts = Counter((page.width, page.height) for page in sized_pages)
@@ -225,7 +241,9 @@ class InconsistentPageSizeRule:
             assert page.width is not None
             assert page.height is not None
             width_delta = abs(page.width - baseline_width) / baseline_width if baseline_width else 0
-            height_delta = abs(page.height - baseline_height) / baseline_height if baseline_height else 0
+            height_delta = (
+                abs(page.height - baseline_height) / baseline_height if baseline_height else 0
+            )
             if width_delta > 0.05 or height_delta > 0.05:
                 findings.append(
                     make_finding(

@@ -38,8 +38,12 @@ class LocalCacheTrackedRiskRule:
         rule_id="GIT002",
         title="Local cache file may be tracked",
         default_severity=Severity.WARNING,
-        description="A generated or local file exists and may be tracked if ignore rules are incomplete.",
-        suggestion="Ensure .gitignore excludes this path and remove it from Git if already tracked.",
+        description=(
+            "A generated or local file exists and may be tracked if ignore rules are incomplete."
+        ),
+        suggestion=(
+            "Ensure .gitignore excludes this path and remove it from Git if already tracked."
+        ),
         status=RuleStatus.EXPERIMENTAL,
     )
 
@@ -70,7 +74,9 @@ def _read_gitignore_patterns(root: Path) -> tuple[str, ...]:
         lines = path.read_text(encoding="utf-8").splitlines()
     except UnicodeDecodeError:
         return ()
-    return tuple(line.strip() for line in lines if line.strip() and not line.lstrip().startswith("#"))
+    return tuple(
+        line.strip() for line in lines if line.strip() and not line.lstrip().startswith("#")
+    )
 
 
 def _simple_gitignore_match(path: Path, root: Path, patterns: tuple[str, ...]) -> bool:

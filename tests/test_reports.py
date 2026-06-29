@@ -12,7 +12,14 @@ def test_json_report_has_stable_top_level_shape(tmp_path) -> None:
     payload = json.loads(render_json(result))
 
     assert payload["schema_version"] == "1.0"
-    assert set(payload) >= {"tool", "target_path", "project_root", "summary", "inventory", "findings"}
+    assert set(payload) >= {
+        "tool",
+        "target_path",
+        "project_root",
+        "summary",
+        "inventory",
+        "findings",
+    }
     assert payload["summary"]["errors"] == 1
 
 
