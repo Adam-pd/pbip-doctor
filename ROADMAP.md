@@ -9,17 +9,19 @@
 
 ## v0.2
 
-- Broader official JSON schema validation
+- GitHub Action quality gate
+- Strict project configuration
 - SARIF output
-- Rule include/exclude configuration
-- Baseline files for existing issues
-- More precise PBIR action and bookmark extraction
+- GitHub Job Summary and workflow annotations
+- Parent directory scans for repositories with multiple projects
 
 ## v0.3
 
+- Baseline files for existing issues
+- Persistent PR comments with careful duplicate handling
+- Broader official JSON schema validation where licensing permits bundling
 - Richer TMDL parser integration
-- Rule documentation pages
-- GitHub Action wrapper
+- More precise PBIR action and bookmark extraction
 - Prebuilt HTML report assets generated during release
 
 ## Later

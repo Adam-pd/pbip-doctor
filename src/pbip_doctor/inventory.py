@@ -156,9 +156,7 @@ def _extract_navigation_targets(
                         path=_relative(path, root),
                         target_page=value,
                         source_page=(
-                            source_visual.page_name
-                            if source_visual
-                            else _page_name_from_path(path)
+                            source_visual.page_name if source_visual else _page_name_from_path(path)
                         ),
                         source_visual=source_visual.name if source_visual else path.parent.name,
                     )

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="360" viewBox="0 0 980 360" role="img" aria-labelledby="title desc">
+  <title id="title">PBIP Doctor CLI demo</title>
+  <desc id="desc">A terminal-style demonstration of PBIP Doctor scanning the synthetic broken-navigation example.</desc>
+  <rect width="980" height="360" rx="12" fill="#101820"/>
+  <rect x="0" y="0" width="980" height="42" rx="12" fill="#1f2933"/>
+  <circle cx="24" cy="21" r="6" fill="#ef4444"/>
+  <circle cx="46" cy="21" r="6" fill="#f59e0b"/>
+  <circle cx="68" cy="21" r="6" fill="#22c55e"/>
+  <text x="92" y="27" fill="#dbeafe" font-family="Consolas, 'Liberation Mono', monospace" font-size="14">PBIP Doctor</text>
+  <text x="28" y="76" fill="#93c5fd" font-family="Consolas, 'Liberation Mono', monospace" font-size="17">$ pbip-doctor scan examples/broken-navigation</text>
+  <text x="28" y="116" fill="#e5e7eb" font-family="Consolas, 'Liberation Mono', monospace" font-size="16">PBIP Doctor scan: examples/broken-navigation</text>
+  <text x="28" y="146" fill="#e5e7eb" font-family="Consolas, 'Liberation Mono', monospace" font-size="16">Project detected: yes</text>
+  <text x="28" y="176" fill="#e5e7eb" font-family="Consolas, 'Liberation Mono', monospace" font-size="16">Inventory: pages=1, visuals=1, bookmarks=0, tables=1, measures=0</text>
+  <text x="28" y="206" fill="#e5e7eb" font-family="Consolas, 'Liberation Mono', monospace" font-size="16">Findings: errors=0, warnings=1, infos=0</text>
+  <text x="28" y="248" fill="#fbbf24" font-family="Consolas, 'Liberation Mono', monospace" font-size="16">WARNING PBIR005 [experimental]</text>
+  <text x="28" y="278" fill="#e5e7eb" font-family="Consolas, 'Liberation Mono', monospace" font-size="15">Nav.Report/definition/pages/Home/visuals/NavButton/visual.json</text>
+  <text x="28" y="306" fill="#e5e7eb" font-family="Consolas, 'Liberation Mono', monospace" font-size="15">Navigation target page 'MissingPage' does not exist.</text>
+  <text x="28" y="334" fill="#a7f3d0" font-family="Consolas, 'Liberation Mono', monospace" font-size="15">Fix: Update the navigation action to point at an existing page.</text>
+</svg>

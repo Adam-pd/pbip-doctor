@@ -208,7 +208,7 @@ def test_windows_style_exclude_pattern_from_config(tmp_path: Path) -> None:
     skipped.write_text("{ invalid", encoding="utf-8")
     config = tmp_path / "pbip-doctor.yml"
     config.write_text(
-        f"scan:\n  exclude:\n    - \"{skipped.parent.name}\\\\**\"\n",
+        f'scan:\n  exclude:\n    - "{skipped.parent.name}\\\\**"\n',
         encoding="utf-8",
     )
 

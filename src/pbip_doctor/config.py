@@ -107,9 +107,7 @@ def find_config(start: Path) -> tuple[Path | None, tuple[str, ...]]:
     secondary = root / CONFIG_FILENAMES[1]
     warnings: list[str] = []
     if primary.exists() and secondary.exists():
-        warnings.append(
-            "Both pbip-doctor.yml and .pbip-doctor.yml exist; using pbip-doctor.yml."
-        )
+        warnings.append("Both pbip-doctor.yml and .pbip-doctor.yml exist; using pbip-doctor.yml.")
         return primary, tuple(warnings)
     if primary.exists():
         return primary, ()

@@ -259,7 +259,7 @@ def render_html(result: ScanResult) -> str:
     </header>
     <section>
       <h2>Project Overview</h2>
-      <p>Project detected: <strong>{'yes' if result.is_project else 'no'}</strong></p>
+      <p>Project detected: <strong>{"yes" if result.is_project else "no"}</strong></p>
       <p>Bookmarks: <strong>{result.inventory.bookmark_count}</strong>,
       semantic model tables: <strong>{result.inventory.semantic_model_table_count}</strong>.</p>
       <script type="application/json" id="pbip-doctor-data">

@@ -15,7 +15,7 @@ def test_version_command() -> None:
     result = runner.invoke(app, ["version"])
 
     assert result.exit_code == 0
-    assert "PBIP Doctor 0.1.0" in result.stdout
+    assert "PBIP Doctor 0.2.0" in result.stdout
 
 
 def test_scan_healthy_project_json() -> None:

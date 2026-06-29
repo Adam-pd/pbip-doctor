@@ -34,4 +34,3 @@ class RuleRegistry:
             if rule.metadata.rule_id == rule_id:
                 return rule
         return None
-

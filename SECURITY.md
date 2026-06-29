@@ -24,3 +24,8 @@ Include:
 PBIP Doctor is designed to run locally and read-only. It does not upload files or
 call Power BI/Fabric APIs during scans. Generated reports may contain metadata
 from scanned projects, so treat reports as project artifacts.
+
+GitHub Actions annotations, Job Summary content, and SARIF output may include
+file paths, page names, visual names, table names, measure names, and rule
+messages. PBIP Doctor does not print secrets intentionally and does not require
+OpenAI, Power BI, Fabric, or GitHub API tokens for scanning.

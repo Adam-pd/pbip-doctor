@@ -108,8 +108,7 @@ def rules() -> None:
     for rule in registry.all():
         metadata = rule.metadata
         typer.echo(
-            f"{metadata.rule_id} [{metadata.default_severity}] "
-            f"{metadata.title} ({metadata.status})"
+            f"{metadata.rule_id} [{metadata.default_severity}] {metadata.title} ({metadata.status})"
         )
 
 

@@ -290,10 +290,7 @@ def _float_option(options: dict[str, object], key: str, default: float) -> float
 
 
 def _has_layout(visual: VisualInfo) -> bool:
-    return all(
-        value is not None
-        for value in (visual.x, visual.y, visual.width, visual.height)
-    )
+    return all(value is not None for value in (visual.x, visual.y, visual.width, visual.height))
 
 
 def _overlap_ratio(left: VisualInfo, right: VisualInfo) -> float:

@@ -15,6 +15,7 @@ Run these before opening a pull request:
 
 ```bash
 ruff check .
+ruff format --check .
 mypy src
 pytest --cov=pbip_doctor --cov-report=term-missing --cov-fail-under=80
 ```
@@ -41,3 +42,11 @@ Please include:
 - documentation updates for user-facing changes
 
 Small, focused PRs are easier to review.
+
+## GitHub Action Changes
+
+Changes to `action.yml` should update `.github/workflows/action-test.yml` and the
+example workflows in `.github/examples/`.
+
+Do not add token-dependent behavior unless the permission model and privacy
+impact are documented first.
