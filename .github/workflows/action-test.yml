@@ -1,0 +1,62 @@
+name: Action Self Test
+
+on:
+  pull_request:
+  push:
+    branches: ["main", "feature/**"]
+
+jobs:
+  action-test:
+    name: ${{ matrix.os }} / ${{ matrix.case }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            case: healthy
+            path: examples/healthy-project
+            fail-on: error
+            expect-failure: false
+          - os: ubuntu-latest
+            case: warning-relaxed
+            path: examples/overlapping-visuals
+            fail-on: error
+            expect-failure: false
+          - os: ubuntu-latest
+            case: warning-strict
+            path: examples/overlapping-visuals
+            fail-on: warning
+            expect-failure: true
+          - os: windows-latest
+            case: error
+            path: examples/missing-reference
+            fail-on: error
+            expect-failure: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run action
+        id: pbip-doctor
+        uses: ./
+        continue-on-error: ${{ matrix.expect-failure }}
+        with:
+          path: ${{ matrix.path }}
+          fail-on: ${{ matrix.fail-on }}
+          upload-sarif: "true"
+          sarif-output: pbip-doctor-${{ matrix.case }}.sarif
+
+      - name: Assert expected result
+        shell: bash
+        run: |
+          outcome="${{ steps.pbip-doctor.outcome }}"
+          expected="${{ matrix.expect-failure }}"
+          if [ "$expected" = "true" ] && [ "$outcome" != "failure" ]; then
+            echo "Expected the action to fail, but it ended as $outcome"
+            exit 1
+          fi
+          if [ "$expected" = "false" ] && [ "$outcome" != "success" ]; then
+            echo "Expected the action to succeed, but it ended as $outcome"
+            exit 1
+          fi

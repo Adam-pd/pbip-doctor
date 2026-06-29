@@ -1,0 +1,24 @@
+name: PBIP Doctor Matrix
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  scan:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: Adam-pd/pbip-doctor@v0.2.0
+        with:
+          path: .
+          fail-on: error
+          python-version: ${{ matrix.python-version }}
