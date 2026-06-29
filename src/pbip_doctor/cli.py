@@ -155,6 +155,8 @@ def scan(
                 disabled_rules=disabled_rules(config),
                 severity_overrides=severity_overrides(config),
                 rule_options=rule_options(config),
+                exclude=config.scan.exclude,
+                follow_symlinks=config.scan.follow_symlinks,
             ),
         )
         rendered = _render(result, resolved_format)

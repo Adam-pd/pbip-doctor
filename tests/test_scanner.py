@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from pbip_doctor.scanner import scan_path
+from pbip_doctor.scanner import RuleExecutionConfig, scan_path
 
 
 def write_json(path: Path, payload: object) -> None:
@@ -60,3 +60,17 @@ def test_scan_records_json_errors(tmp_path: Path) -> None:
         broken: "Expecting property name enclosed in double quotes at line 1, column 3"
     }
     assert result.findings == ()
+
+
+def test_scan_respects_exclude_patterns(tmp_path: Path) -> None:
+    write_json(tmp_path / "demo.pbip", {"artifacts": []})
+    ignored = tmp_path / "ignored" / "bad.json"
+    ignored.parent.mkdir()
+    ignored.write_text("{ invalid", encoding="utf-8")
+
+    result = scan_path(
+        tmp_path,
+        rule_config=RuleExecutionConfig(exclude=("ignored/**",)),
+    )
+
+    assert result.json_errors == {}

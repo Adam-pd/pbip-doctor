@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from pbip_doctor.discovery import collect_files, discover_project
+from pbip_doctor.discovery import DEFAULT_EXCLUDE_PATTERNS, collect_files, discover_project
 from pbip_doctor.inventory import build_inventory
 from pbip_doctor.json_tools import parse_json_files, walk_json
 from pbip_doctor.models import Finding, ScanResult, Severity
@@ -19,6 +19,8 @@ class RuleExecutionConfig:
     disabled_rules: frozenset[str] = frozenset()
     severity_overrides: dict[str, Severity] | None = None
     rule_options: dict[str, dict[str, object]] | None = None
+    exclude: tuple[str, ...] = DEFAULT_EXCLUDE_PATTERNS
+    follow_symlinks: bool = False
 
 
 def scan_path(
@@ -32,7 +34,11 @@ def scan_path(
     severity_overrides = rule_config.severity_overrides or {}
     rule_options = rule_config.rule_options or {}
     discovery = discover_project(path)
-    files = collect_files(discovery.project_root)
+    files = collect_files(
+        discovery.project_root,
+        exclude=rule_config.exclude,
+        follow_symlinks=rule_config.follow_symlinks,
+    )
     json_files, json_errors = parse_json_files(files)
     inventory, pages, visuals, bookmarks, navigation_targets, tmdl_objects = build_inventory(
         discovery.project_root,

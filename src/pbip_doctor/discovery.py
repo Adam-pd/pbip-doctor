@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import fnmatch
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -19,6 +21,8 @@ IGNORED_DIRECTORIES = {
     "node_modules",
     "venv",
 }
+
+DEFAULT_EXCLUDE_PATTERNS = ("**/.venv/**", "**/node_modules/**", "**/dist/**")
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,18 +68,73 @@ def discover_project(path: Path) -> ProjectDiscovery:
     return _make_discovery(target_path, start, summary)
 
 
-def collect_files(root: Path) -> tuple[Path, ...]:
-    """Collect project files while keeping cache directories visible to rules."""
+def collect_files(
+    root: Path,
+    *,
+    exclude: tuple[str, ...] = DEFAULT_EXCLUDE_PATTERNS,
+    follow_symlinks: bool = False,
+) -> tuple[Path, ...]:
+    """Collect project files while honoring built-in and configured skips."""
 
+    root = root.resolve()
+    patterns = tuple(_normalize_pattern(pattern) for pattern in exclude)
     if root.is_file():
+        if root.is_symlink() and not follow_symlinks:
+            return ()
+        if _is_excluded(root, root.parent, patterns):
+            return ()
         return (root,)
     files: list[Path] = []
-    for path in root.rglob("*"):
-        if any(part in IGNORED_DIRECTORIES for part in path.parts):
-            continue
-        if path.is_file():
-            files.append(path)
+    for current, dir_names, file_names in os.walk(root, followlinks=follow_symlinks):
+        current_path = Path(current)
+        kept_dirs: list[str] = []
+        for dirname in sorted(dir_names):
+            directory = current_path / dirname
+            if dirname in IGNORED_DIRECTORIES:
+                continue
+            if directory.is_symlink() and not follow_symlinks:
+                continue
+            if _is_excluded(directory, root, patterns):
+                continue
+            kept_dirs.append(dirname)
+        dir_names[:] = kept_dirs
+
+        for filename in sorted(file_names):
+            path = current_path / filename
+            if path.is_symlink() and not follow_symlinks:
+                continue
+            if _is_excluded(path, root, patterns):
+                continue
+            if path.is_file():
+                files.append(path)
     return tuple(sorted(files))
+
+
+def _normalize_pattern(pattern: str) -> str:
+    return pattern.replace("\\", "/").strip()
+
+
+def _is_excluded(path: Path, root: Path, patterns: tuple[str, ...]) -> bool:
+    if not patterns:
+        return False
+    try:
+        relative = path.relative_to(root).as_posix()
+    except ValueError:
+        relative = path.as_posix()
+    candidates = (relative, f"{relative}/")
+    for pattern in patterns:
+        if _matches_any(candidate_patterns=candidates, pattern=pattern):
+            return True
+        if pattern.startswith("**/") and _matches_any(
+            candidate_patterns=candidates,
+            pattern=pattern[3:],
+        ):
+            return True
+    return False
+
+
+def _matches_any(*, candidate_patterns: tuple[str, ...], pattern: str) -> bool:
+    return any(fnmatch.fnmatchcase(candidate, pattern) for candidate in candidate_patterns)
 
 
 @dataclass(frozen=True, slots=True)
