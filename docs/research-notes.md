@@ -23,6 +23,8 @@ over guessing undocumented Power BI internals.
 - Microsoft official JSON schemas repository
   <https://github.com/microsoft/json-schemas>
 
+Access date for the v0.2 review: 2026-06-29.
+
 ## Public format facts used by the tool
 
 ### PBIP projects
@@ -41,13 +43,24 @@ over guessing undocumented Power BI internals.
 - PBIR is the enhanced report format for Power BI project reports.
 - PBIR stores report definitions in a folder structure instead of a single large
   `report.json` file.
-- Publicly documented PBIR report files include `definition.pbir`, a `definition`
-  directory, page definitions, visual definitions, bookmark definitions, and
-  static resources.
+- `definition.pbir` is required for the report folder. Microsoft documents that
+  version `1.0` requires PBIR-Legacy in `report.json`, while version `4.0` or
+  higher can use either PBIR-Legacy (`report.json`) or PBIR (`definition/`).
+- Publicly documented PBIR report files include `definition.pbir` and a
+  `definition/` directory containing `version.json`, `report.json`, optional
+  `reportExtensions.json`, `pages/pages.json`, page-level `page.json`, visual
+  `visual.json`, optional mobile layout files, bookmark files, and
+  `bookmarks/bookmarks.json`.
+- PBIP Doctor v0.2 treats `page.json` files as page definitions and
+  `*.bookmark.json` files as bookmark definitions. It treats `pages.json` and
+  `bookmarks.json` as collection metadata rather than individual pages or
+  bookmarks.
 - Microsoft documents that some legacy report files, including files such as
   `report.json`, `mobileState.json`, and `diagramLayout.json`, should not be
   edited externally. PBIP Doctor therefore treats undocumented report internals as
   read-only evidence and avoids schema guesses.
+- PBIR-Legacy `report.json` is not deeply parsed by PBIP Doctor. PBIR checks are
+  limited to publicly documented PBIR `definition/` folder files.
 - Layout-oriented checks in PBIP Doctor are based on page and visual JSON files
   when coordinates and dimensions are present in a recognizable public PBIR
   structure. If those fields are absent or not reliable, the corresponding rule
@@ -57,8 +70,16 @@ over guessing undocumented Power BI internals.
 
 - TMDL is the Tabular Model Definition Language for tabular models.
 - TMDL is text based and intended for source control and collaboration.
+- Microsoft documents TMDL as a folder structure with subfolders such as
+  `tables`, `roles`, `cultures`, and `perspectives`, plus root files such as
+  `database.tmdl`, `model.tmdl`, `relationships.tmdl`, `expressions.tmdl`, and
+  `dataSources.tmdl`.
+- Power BI semantic model projects use `definition.pbism`; version `1.0` stores
+  the semantic model as TMSL in `model.bim`, while version `4.0` or above can use
+  TMSL or TMDL in the `definition/` folder.
 - TMDL files represent model metadata such as tables, columns, measures,
-  partitions, relationships, roles, cultures, perspectives, and expressions.
+  partitions, relationships, roles, cultures, perspectives, expressions, and
+  data sources.
 - PBIP Doctor only performs lightweight textual and structural checks for TMDL in
   v0.1. It does not attempt to fully parse semantic expressions or execute DAX.
 

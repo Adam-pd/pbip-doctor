@@ -65,13 +65,10 @@ def build_inventory(
 def _extract_pages(root: Path, json_files: dict[Path, Any]) -> tuple[PageInfo, ...]:
     pages: list[PageInfo] = []
     for path, data in json_files.items():
-        if path.name != "page.json" and not _is_pages_manifest(path):
+        if path.name != "page.json":
             continue
         obj = as_object(data)
         if obj is None:
-            continue
-        if _is_pages_manifest(path):
-            pages.extend(_pages_from_manifest(path, obj))
             continue
         page_name = _string_value(obj, "name", "id") or path.parent.name
         display_name = _string_value(obj, "displayName", "display_name")
@@ -87,34 +84,6 @@ def _extract_pages(root: Path, json_files: dict[Path, Any]) -> tuple[PageInfo, .
             )
         )
     return tuple(sorted(pages, key=lambda page: str(page.path)))
-
-
-def _is_pages_manifest(path: Path) -> bool:
-    return path.name == "pages.json"
-
-
-def _pages_from_manifest(path: Path, obj: dict[str, Any]) -> list[PageInfo]:
-    candidates = obj.get("pages")
-    if not isinstance(candidates, list):
-        return []
-    pages: list[PageInfo] = []
-    for index, item in enumerate(candidates):
-        if not isinstance(item, dict):
-            continue
-        name = _string_value(item, "name", "id") or f"page-{index + 1}"
-        pages.append(
-            PageInfo(
-                path=path,
-                name=name,
-                display_name=_string_value(item, "displayName", "display_name"),
-                width=_number_from_candidates(item, ("width", "canvas.width", "pageSize.width")),
-                height=_number_from_candidates(
-                    item,
-                    ("height", "canvas.height", "pageSize.height"),
-                ),
-            )
-        )
-    return pages
 
 
 def _extract_visuals(root: Path, json_files: dict[Path, Any]) -> tuple[VisualInfo, ...]:
@@ -146,6 +115,8 @@ def _extract_bookmarks(root: Path, json_files: dict[Path, Any]) -> tuple[Bookmar
     bookmarks: list[BookmarkInfo] = []
     for path, data in json_files.items():
         if "bookmarks" not in {part.lower() for part in path.parts}:
+            continue
+        if path.name == "bookmarks.json":
             continue
         obj = as_object(data)
         if obj is None:
