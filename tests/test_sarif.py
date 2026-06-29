@@ -63,6 +63,36 @@ def test_missing_line_is_not_faked(tmp_path: Path) -> None:
     assert "region" not in physical
 
 
+def test_line_and_column_are_included_when_known(tmp_path: Path) -> None:
+    finding = Finding(
+        "PBIP003",
+        Severity.ERROR,
+        "bad json",
+        Location(Path("report.json"), line=7, column=12),
+    )
+
+    payload = json.loads(render_sarif(tmp_path, (finding,)))
+    region = payload["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["region"]
+
+    assert region == {"startColumn": 12, "startLine": 7}
+
+
+def test_project_external_absolute_path_is_preserved(tmp_path: Path) -> None:
+    external = tmp_path.parent / "outside.json"
+
+    uri = path_to_artifact_uri(external, tmp_path)
+
+    assert uri.endswith("outside.json")
+
+
+def test_finding_without_location_has_no_locations_array(tmp_path: Path) -> None:
+    finding = Finding("PBIP001", Severity.ERROR, "missing")
+
+    payload = json.loads(render_sarif(tmp_path, (finding,)))
+
+    assert "locations" not in payload["runs"][0]["results"][0]
+
+
 def test_sarif_output_is_stable(tmp_path: Path) -> None:
     findings = (
         Finding("PBIR003", Severity.WARNING, "warn", Location(Path("b.json"))),
