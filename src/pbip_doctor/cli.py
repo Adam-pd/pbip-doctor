@@ -9,8 +9,8 @@ from typing import Annotated
 import typer
 
 from pbip_doctor import __version__
-from pbip_doctor.models import Severity
-from pbip_doctor.reports import render_console, render_json
+from pbip_doctor.models import ScanResult
+from pbip_doctor.reports import render_console, render_html, render_json, render_markdown
 from pbip_doctor.rules.defaults import build_default_registry
 from pbip_doctor.scanner import scan_path
 
@@ -71,17 +71,21 @@ def scan(
         FailOn,
         typer.Option("--fail-on", help="Return non-zero only at or above this severity."),
     ] = FailOn.WARNING,
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="Write the report to a file instead of stdout."),
+    ] = None,
 ) -> None:
     """Scan a project and print a report."""
 
     try:
         result = scan_path(path, build_default_registry())
-        if output_format is OutputFormat.JSON:
-            typer.echo(render_json(result))
-        elif output_format in {OutputFormat.MARKDOWN, OutputFormat.HTML}:
-            typer.echo(render_console(result))
+        rendered = _render(result, output_format)
+        if output is not None:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(rendered, encoding="utf-8")
         else:
-            typer.echo(render_console(result))
+            typer.echo(rendered)
         raise typer.Exit(code=_exit_code(result.summary.errors, result.summary.warnings, fail_on))
     except typer.Exit:
         raise
@@ -96,3 +100,13 @@ def _exit_code(errors: int, warnings: int, fail_on: FailOn) -> int:
     if warnings and fail_on is FailOn.WARNING:
         return 1
     return 0
+
+
+def _render(result: ScanResult, output_format: OutputFormat) -> str:
+    if output_format is OutputFormat.JSON:
+        return render_json(result)
+    if output_format is OutputFormat.MARKDOWN:
+        return render_markdown(result)
+    if output_format is OutputFormat.HTML:
+        return render_html(result)
+    return render_console(result)
