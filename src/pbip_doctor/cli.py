@@ -177,7 +177,7 @@ def scan(
     except ConfigError as exc:
         typer.echo(f"Configuration error: {exc}", err=True)
         raise typer.Exit(code=3) from exc
-    except Exception as exc:
+    except (OSError, RuntimeError, ValueError) as exc:
         typer.echo(f"PBIP Doctor failed: {exc}", err=True)
         raise typer.Exit(code=3) from exc
 
