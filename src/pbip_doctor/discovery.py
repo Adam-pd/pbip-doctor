@@ -42,11 +42,24 @@ def discover_project(path: Path) -> ProjectDiscovery:
     target_path = path.resolve()
     start = target_path if target_path.is_dir() else target_path.parent
     candidates = (start, *start.parents)
+    matches: list[tuple[Path, _Summary]] = []
 
     for candidate in candidates:
         summary = _summarize(candidate)
         if summary.is_project:
+            matches.append((candidate, summary))
+
+    for candidate, summary in matches:
+        if summary.pbip_files:
             return ProjectDiscovery(target_path=target_path, project_root=candidate, **_as_kwargs(summary))
+
+    for candidate, summary in matches:
+        if summary.report_dirs or summary.semantic_model_dirs:
+            return ProjectDiscovery(target_path=target_path, project_root=candidate, **_as_kwargs(summary))
+
+    if matches:
+        candidate, summary = matches[0]
+        return ProjectDiscovery(target_path=target_path, project_root=candidate, **_as_kwargs(summary))
 
     summary = _summarize(start)
     return ProjectDiscovery(target_path=target_path, project_root=start, **_as_kwargs(summary))
@@ -81,12 +94,20 @@ def _summarize(path: Path) -> _Summary:
         return _Summary(False, (), (), (), (), ())
 
     pbip_files = tuple(sorted(path.glob("*.pbip")))
-    pbir_files = tuple(sorted(path.rglob("definition.pbir")))
     report_dirs = tuple(sorted(p for p in path.iterdir() if p.is_dir() and p.name.endswith(".Report")))
     semantic_model_dirs = tuple(
         sorted(p for p in path.iterdir() if p.is_dir() and p.name.endswith(".SemanticModel"))
     )
-    definition_dirs = tuple(sorted(p for p in path.rglob("definition") if p.is_dir()))
+    direct_pbir = (path / "definition.pbir",) if (path / "definition.pbir").is_file() else ()
+    child_pbir = tuple(p / "definition.pbir" for p in report_dirs if (p / "definition.pbir").is_file())
+    pbir_files = tuple(sorted((*direct_pbir, *child_pbir)))
+    direct_definition = (path / "definition",) if (path / "definition").is_dir() else ()
+    child_definition = tuple(
+        p / "definition"
+        for p in (*report_dirs, *semantic_model_dirs)
+        if (p / "definition").is_dir()
+    )
+    definition_dirs = tuple(sorted((*direct_definition, *child_definition)))
     is_project = bool(pbip_files or pbir_files or report_dirs or semantic_model_dirs)
     return _Summary(
         is_project=is_project,

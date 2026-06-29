@@ -48,7 +48,7 @@ def build_inventory(
     pages = _extract_pages(root, json_files)
     visuals = _extract_visuals(root, json_files)
     bookmarks = _extract_bookmarks(root, json_files)
-    navigation_targets = _extract_navigation_targets(json_files, visuals)
+    navigation_targets = _extract_navigation_targets(root, json_files, visuals)
     tmdl_objects = _extract_tmdl_objects(files)
     data_sources = _extract_data_sources(files, json_files)
     inventory = ProjectInventory(
@@ -163,6 +163,7 @@ def _extract_bookmarks(root: Path, json_files: dict[Path, Any]) -> tuple[Bookmar
 
 
 def _extract_navigation_targets(
+    root: Path,
     json_files: dict[Path, Any],
     visuals: tuple[VisualInfo, ...],
 ) -> tuple[NavigationInfo, ...]:
@@ -178,7 +179,7 @@ def _extract_navigation_targets(
             if normalized in navigation_keys and isinstance(value, str) and value:
                 targets.append(
                     NavigationInfo(
-                        path=path,
+                        path=_relative(path, root),
                         target_page=value,
                         source_page=source_visual.page_name if source_visual else _page_name_from_path(path),
                         source_visual=source_visual.name if source_visual else path.parent.name,
